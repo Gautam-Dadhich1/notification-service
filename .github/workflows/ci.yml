@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libboost-dev libhiredis-dev libgtest-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+      - run: ctest --test-dir build --output-on-failure
+      - name: End-to-end delivery
+        run: |
+          build/notifier & sleep 1
+          build/loadgen 8081 500 500 5
+      - run: docker build -t notifier .

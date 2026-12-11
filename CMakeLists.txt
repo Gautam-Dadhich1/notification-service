@@ -18,3 +18,7 @@ find_library(HIREDIS_LIB hiredis HINTS /opt/homebrew/lib REQUIRED)
 add_executable(notifier src/main.cpp)
 target_include_directories(notifier PRIVATE ${HIREDIS_INCLUDE})
 target_link_libraries(notifier Boost::headers ${HIREDIS_LIB} Threads::Threads)
+
+add_executable(loadgen loadtest/loadgen.cpp)
+target_include_directories(loadgen PRIVATE ${HIREDIS_INCLUDE})
+target_link_libraries(loadgen Boost::headers ${HIREDIS_LIB} Threads::Threads)

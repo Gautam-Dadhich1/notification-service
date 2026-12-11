@@ -1,0 +1,13 @@
+# Local development only: there is no client authentication.
+services:
+  redis:
+    image: redis:7-alpine
+  notifier:
+    build: .
+    environment:
+      HOST: 0.0.0.0
+      REDIS_HOST: redis
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      - redis
