@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+project(notification_service CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+enable_testing()
+find_package(GTest REQUIRED)
+add_executable(unit_tests tests/test_user.cpp)
+target_include_directories(unit_tests PRIVATE src)
+target_link_libraries(unit_tests GTest::gtest_main)
+add_test(NAME unit COMMAND unit_tests)
