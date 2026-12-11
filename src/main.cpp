@@ -2,6 +2,7 @@
 #include <sys/resource.h>
 
 #include <algorithm>
+#include <atomic>
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>
 #include <boost/beast/websocket.hpp>
@@ -26,6 +27,8 @@ std::string env(const char* key, const char* fallback) {
 }
 
 // One client connection. All socket work runs on the connection's strand.
+std::atomic<bool> subscribed{false};  // false while messages would be lost
+
 class Session : public Subscriber, public std::enable_shared_from_this<Session> {
 public:
     Session(tcp::socket socket, Hub& hub) : ws_(std::move(socket)), hub_(hub) {}
@@ -52,7 +55,7 @@ public:
 
 private:
     void on_request() {
-        if (!websocket::is_upgrade(request_)) return reply(http::status::ok);
+        if (!websocket::is_upgrade(request_)) return reply(subscribed ? http::status::ok : http::status::service_unavailable);
         auto user = parse_user({request_.target().data(), request_.target().size()});
         if (!user) return reply(http::status::bad_request);
 
@@ -132,9 +135,11 @@ void subscribe(Hub& hub) {
                 std::string channel(r->element[2]->str, r->element[2]->len);
                 hub.publish(channel.substr(7), {r->element[3]->str, r->element[3]->len});
             }
+            else if (r->type == REDIS_REPLY_ARRAY) subscribed = true;  // PSUBSCRIBE confirmed
             freeReplyObject(reply);
             if (redisGetReply(ctx, &reply) != REDIS_OK) reply = nullptr;
         }
+        subscribed = false;
         std::cerr << "redis unavailable, retrying\n";
         if (ctx) redisFree(ctx);
         std::this_thread::sleep_for(std::chrono::seconds(1));

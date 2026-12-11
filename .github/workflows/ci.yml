@@ -14,6 +14,7 @@ jobs:
       - run: ctest --test-dir build --output-on-failure
       - name: End-to-end delivery
         run: |
-          build/notifier & sleep 1
+          build/notifier &
+          curl -sf --retry 20 --retry-delay 1 --retry-all-errors localhost:8081
           build/loadgen 8081 500 500 5
       - run: docker build -t notifier .
