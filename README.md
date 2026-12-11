@@ -23,5 +23,5 @@ Settings: `HOST`, `PORT`, `REDIS_HOST`, `REDIS_PORT`.
 ## Load test
     build/loadgen <port> <connections> <msgs_per_sec> <seconds> [user_prefix]
 
-Measured on one Mac (two instances, 8,000 connections, 1,000 msg/s for 30s):
-30,000/30,000 delivered, p99 under 4 ms.
+Measured on one Mac (two instances, 20,000 connections, 1,000 msg/s for 60s):
+60,000/60,000 delivered, p99 about 8 ms. Load generator and servers shared the machine.
